@@ -7,18 +7,17 @@ name = "ha-electra-ac-ir"
 version = "0.2.0"
 description = "Home Assistant custom integration for Electra RC-3 AC units through infrared emitters"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14.2"
 license = { text = "MIT" }
 dependencies = [
-  "homeassistant>=2026.4.0",
+  "homeassistant>=2026.11.0",
 ]
 
 [project.optional-dependencies]
 test = [
   "pytest>=8.0",
-  "pytest-homeassistant-custom-component>=0.13.0",
-  "homeassistant==2026.5.3",
-  "infrared-protocols==2.0.0",
+  "homeassistant==2026.11.0",
+  "infrared-protocols==10.5.0",
 ]
 
 [tool.pytest.ini_options]
@@ -26,7 +25,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py313"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]

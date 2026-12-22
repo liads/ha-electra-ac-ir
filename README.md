@@ -6,7 +6,7 @@ This integration creates an assumed-state `climate` entity. It does not talk dir
 
 ## Requirements
 
-- Home Assistant 2026.4 or newer.
+- Home Assistant 2026.11 or newer.
 - An infrared transmitter integration that exposes an `infrared` emitter entity.
 - An Electra AC unit compatible with the RC-3 protocol.
 

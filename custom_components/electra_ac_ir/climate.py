@@ -103,6 +103,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
     _attr_min_temp = MIN_TEMPERATURE
     _attr_max_temp = MAX_TEMPERATURE
     _attr_target_temperature_step = PRECISION_WHOLE
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = (
         ClimateEntityFeature.TURN_OFF
         | ClimateEntityFeature.TURN_ON
@@ -125,8 +126,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
             model=MODEL,
             name=name,
         )
-        self._attr_temperature_unit = UnitOfTemperature.CELSIUS
-        self._attr_target_temperature = DEFAULT_TEMPERATURE
+        self._attr_native_target_temperature = DEFAULT_TEMPERATURE
         self._attr_hvac_mode = HVACMode.OFF
         self._attr_fan_mode = DEFAULT_FAN_MODE
         self._attr_swing_mode = SWING_OFF
@@ -206,7 +206,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
         if temperature is None and hvac_mode is None:
             return
 
-        next_temperature = self._attr_target_temperature
+        next_temperature = self._attr_native_target_temperature
         if (
             temperature is not None
             and (next_temperature := _coerce_target_temperature(temperature)) is None
@@ -218,7 +218,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
             next_hvac_mode = HVACMode(hvac_mode)
 
         if next_hvac_mode == HVACMode.OFF and hvac_mode is None:
-            self._attr_target_temperature = next_temperature
+            self._attr_native_target_temperature = next_temperature
             self.async_write_ha_state()
             return
 
@@ -233,7 +233,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
         """Set the HVAC mode."""
         await self._async_apply_state(
             hvac_mode=HVACMode(hvac_mode),
-            target_temperature=self._attr_target_temperature,
+            target_temperature=self._attr_native_target_temperature,
             fan_mode=self._attr_fan_mode,
             swing_mode=self._attr_swing_mode,
         )
@@ -251,7 +251,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
 
         await self._async_apply_state(
             hvac_mode=self._attr_hvac_mode,
-            target_temperature=self._attr_target_temperature,
+            target_temperature=self._attr_native_target_temperature,
             fan_mode=fan_mode,
             swing_mode=self._attr_swing_mode,
         )
@@ -269,7 +269,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
 
         await self._async_apply_state(
             hvac_mode=self._attr_hvac_mode,
-            target_temperature=self._attr_target_temperature,
+            target_temperature=self._attr_native_target_temperature,
             fan_mode=self._attr_fan_mode,
             swing_mode=swing_mode,
         )
@@ -313,7 +313,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
         await self._async_send_ir_command(command)
 
         self._attr_hvac_mode = hvac_mode
-        self._attr_target_temperature = target_temperature
+        self._attr_native_target_temperature = target_temperature
         self._attr_fan_mode = fan_mode
         self._attr_swing_mode = swing_mode
         self._last_sent_hvac_mode = hvac_mode
@@ -334,7 +334,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
             and (restored_temperature := _coerce_target_temperature(temperature))
             is not None
         ):
-            self._attr_target_temperature = restored_temperature
+            self._attr_native_target_temperature = restored_temperature
 
         if (fan_mode := attributes.get("fan_mode")) in SUPPORTED_FAN_MODES:
             self._attr_fan_mode = fan_mode
@@ -431,7 +431,7 @@ class ElectraRc3Climate(ClimateEntity, RestoreEntity):
                 )
                 return
 
-        self._attr_current_temperature = temperature
+        self._attr_native_current_temperature = temperature
 
     @callback
     def _update_humidity_from_state(self, state) -> None:

@@ -89,7 +89,7 @@ def test_restore_ignores_invalid_temperature(climate) -> None:
     )
 
     assert entity._attr_hvac_mode == climate.HVACMode.COOL
-    assert entity._attr_target_temperature == climate.DEFAULT_TEMPERATURE
+    assert entity._attr_native_target_temperature == climate.DEFAULT_TEMPERATURE
     assert entity._attr_fan_mode == "high"
     assert entity._attr_swing_mode == "on"
     assert entity.extra_state_attributes == {
@@ -108,7 +108,7 @@ def test_temperature_sensor_is_converted_to_celsius(climate) -> None:
         )
     )
 
-    assert entity._attr_current_temperature == pytest.approx(25)
+    assert entity._attr_native_current_temperature == pytest.approx(25)
 
 
 def test_invalid_sensor_values_are_ignored(climate) -> None:
@@ -118,7 +118,7 @@ def test_invalid_sensor_values_are_ignored(climate) -> None:
     entity._update_temperature_from_state(_state("nan"))
     entity._update_humidity_from_state(_state("not-a-number"))
 
-    assert not hasattr(entity, "_attr_current_temperature")
+    assert not hasattr(entity, "_attr_native_current_temperature")
     assert not hasattr(entity, "_attr_current_humidity")
 
 
@@ -180,7 +180,7 @@ def test_setters_defer_to_apply_state_or_update_offline_preferences(climate) -> 
     entity._async_apply_state = AsyncMock()
 
     asyncio.run(entity.async_set_temperature(temperature=25))
-    assert entity._attr_target_temperature == 25
+    assert entity._attr_native_target_temperature == 25
 
     asyncio.run(entity.async_set_fan_mode("low"))
     assert entity._attr_fan_mode == "low"
@@ -254,6 +254,6 @@ def test_state_change_handlers_write_state(climate) -> None:
     entity._async_power_sensor_changed(_event(_state(climate.STATE_OFF)))
 
     assert entity._attr_available is True
-    assert entity._attr_current_temperature == 23
+    assert entity._attr_native_current_temperature == 23
     assert entity._attr_current_humidity == 45
     assert entity.write_count >= 4
